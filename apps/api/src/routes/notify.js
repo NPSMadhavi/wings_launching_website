@@ -22,7 +22,7 @@ const subscribeAttempts = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX = 8;
 
-function rateLimitSubscribe(req, res, next) {
+export function rateLimitSubscribe(req, res, next) {
   const key = req.ip || req.socket?.remoteAddress || "unknown";
   const now = Date.now();
   const entry = subscribeAttempts.get(key) || { count: 0, resetAt: now + RATE_WINDOW_MS };
@@ -43,7 +43,7 @@ function rateLimitSubscribe(req, res, next) {
 }
 
 /* POST /api/notify/subscribe */
-router.post("/notify/subscribe", rateLimitSubscribe, async (req, res) => {
+export const createSubscribeHandler = ({ sendConfirmation = sendSubscribeConfirmationEmail } = {}) => async (req, res) => {
   try {
     const { email, type } = req.body ?? {};
     const normalizedType = String(type ?? "").trim().toLowerCase();
@@ -72,7 +72,7 @@ router.post("/notify/subscribe", rateLimitSubscribe, async (req, res) => {
           ? "Thank you! You will receive an email whenever a new event is published."
           : "Thank you! You will receive an email whenever a new article is published.";
 
-    sendSubscribeConfirmationEmail({
+    sendConfirmation({
       email: String(email ?? "").trim().toLowerCase(),
       type: normalizedType === "all" ? "all" : result.type ?? normalizedType,
       subscribers: result.subscribers ?? null,
@@ -86,7 +86,9 @@ router.post("/notify/subscribe", rateLimitSubscribe, async (req, res) => {
     console.error("[Notify] subscribe error:", err?.message);
     return res.status(500).json({ error: "Failed to subscribe. Please try again." });
   }
-});
+};
+
+router.post("/notify/subscribe", rateLimitSubscribe, createSubscribeHandler());
 
 /* GET /api/notify/unsubscribe/:token/status — validate token for React page */
 router.get("/notify/unsubscribe/:token/status", async (req, res) => {

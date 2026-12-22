@@ -639,31 +639,31 @@
     "method": "POST",
     "path": "/api/notify/subscribe",
     "source": "notify.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Public subscription form; validated and rate-limited"
   },
   {
     "method": "GET",
     "path": "/api/notify/unsubscribe/:token",
     "source": "notify.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Valid unsubscribe token in URL; no website login"
   },
   {
     "method": "GET",
     "path": "/api/notify/unsubscribe/:token/confirm",
     "source": "notify.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Valid unsubscribe token in URL; no website login"
   },
   {
     "method": "POST",
     "path": "/api/notify/unsubscribe/:token/confirm",
     "source": "notify.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Valid unsubscribe token in URL; no website login"
   },
   {
     "method": "GET",
     "path": "/api/notify/unsubscribe/:token/status",
     "source": "notify.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Valid unsubscribe token in URL; no website login"
   },
   {
     "method": "GET",

@@ -14,12 +14,10 @@ const publicReads = [
 ];
 const signedInReads = [
   /^\/(health|healthz|test)$/,
-  /^\/notify\/unsubscribe\/[^/]+(?:\/status|\/confirm)?$/,
   /^\/auth\/(logout|microsoft|microsoft\/status|microsoft\/callback)$/,
 ];
 const signedInPosts = [
-  /^\/(volunteers|event-subscribe|notify\/subscribe)$/,
-  /^\/notify\/unsubscribe\/[^/]+\/confirm$/,
+  /^\/(volunteers|event-subscribe)$/,
 ];
 
 export function adminSectionsForPath(path) {
@@ -52,6 +50,14 @@ export function apiAccess(req, res, next) {
   const normalized = path.toLowerCase();
   const read = req.method === "GET" || req.method === "HEAD";
 
+  // Email unsubscribe links authenticate with the token in their own URL.
+  // Their handlers validate that token; an unrelated website login is not needed.
+  if ((read && /^\/notify\/unsubscribe\/[^/]+(?:\/status|\/confirm)?$/.test(normalized)) ||
+      (req.method === "POST" && /^\/notify\/unsubscribe\/[^/]+\/confirm$/.test(normalized))) {
+    res.setHeader("Cache-Control", "no-store");
+    return next();
+  }
+
   // Navigation behaviour only: published content still needs to be available
   // to the public website. These headers do not replace token authorization.
   if (read && !normalized.startsWith("/uploads/")) {
@@ -64,8 +70,8 @@ export function apiAccess(req, res, next) {
 
   // Login must accept credentials before a bearer token can be issued.
   if (req.method === "POST" && /^\/(admin|candidate)\/login$/.test(normalized)) return next();
-  // The public booking form creates a request; it cannot read existing records.
-  if (req.method === "POST" && normalized === "/appointments") {
+  // Public forms create requests; they cannot list or modify existing records.
+  if (req.method === "POST" && ["/appointments", "/notify/subscribe"].includes(normalized)) {
     res.setHeader("Cache-Control", "no-store");
     return next();
   }

@@ -191,11 +191,11 @@ Base path: `/api`. Website content reads and visitor heartbeats are public so th
 |---|---|---|
 | GET | `/api/admin/notify-subscribers` | Administrator + section permission |
 | DELETE | `/api/admin/notify-subscribers/:id` | Administrator + section permission |
-| POST | `/api/notify/subscribe` | Authenticated administrator or candidate |
-| GET | `/api/notify/unsubscribe/:token` | Authenticated administrator or candidate |
-| GET | `/api/notify/unsubscribe/:token/confirm` | Authenticated administrator or candidate |
-| POST | `/api/notify/unsubscribe/:token/confirm` | Authenticated administrator or candidate |
-| GET | `/api/notify/unsubscribe/:token/status` | Authenticated administrator or candidate |
+| POST | `/api/notify/subscribe` | Public subscription form; validated and rate-limited |
+| GET | `/api/notify/unsubscribe/:token` | Valid unsubscribe token in URL; no website login |
+| GET | `/api/notify/unsubscribe/:token/confirm` | Valid unsubscribe token in URL; no website login |
+| POST | `/api/notify/unsubscribe/:token/confirm` | Valid unsubscribe token in URL; no website login |
+| GET | `/api/notify/unsubscribe/:token/status` | Valid unsubscribe token in URL; no website login |
 
 ## partners.js
 

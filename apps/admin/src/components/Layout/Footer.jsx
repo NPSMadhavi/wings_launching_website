@@ -32,6 +32,7 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [status, setStatus] = useState("idle"); // idle | loading | success | duplicate | error | privacy
+  const [errorMessage, setErrorMessage] = useState("");
   const [socialLinks, setSocialLinks] = useState(FALLBACK_SOCIAL);
   const [totalVisitors, setTotalVisitors] = useState(null);
   const [todayVisitors, setTodayVisitors] = useState(0);
@@ -94,6 +95,7 @@ export function Footer() {
     }
 
     setStatus("loading");
+    setErrorMessage("");
     try {
       const res = await fetch("/api/notify/subscribe", {
         method: "POST",
@@ -106,13 +108,14 @@ export function Footer() {
         setStatus("duplicate");
         return;
       }
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(data.error || data.message || t("footer.error"));
 
       setStatus("success");
       setEmail("");
       setFullName("");
       setAcceptedPrivacy(false);
-    } catch {
+    } catch (error) {
+      setErrorMessage(error.message || t("footer.error"));
       setStatus("error");
     }
   };
@@ -488,7 +491,7 @@ export function Footer() {
                 )}
                 {status === "error" && (
                   <p className="text-[#FCA5A5] text-[14px] leading-relaxed">
-                    {t("footer.error")}
+                    {errorMessage || t("footer.error")}
                   </p>
                 )}
                 {status === "privacy" && (

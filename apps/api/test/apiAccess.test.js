@@ -51,7 +51,8 @@ test("API-wide access policy", async (t) => {
           const prefix = { "appointment.js": "/appointments", "volunteers.js": "/volunteers", "counsellingTypes.js": "/counselling-types" }[file] || "";
           const path = (prefix + match[2]).replace(/:[^/]+/g, "1");
           const relativePath = path.replace(/\/$/, "");
-          if (match[1] === "post" && relativePath === "/appointments") continue;
+          if (match[1] === "post" && ["/appointments", "/notify/subscribe"].includes(relativePath)) continue;
+          if (/^\/notify\/unsubscribe\/[^/]+(?:\/status|\/confirm)?$/.test(relativePath)) continue;
           if (match[1] === "get" && publicReadPaths.has(relativePath)) continue;
           if (match[1] === "post" && /^\/visitors\/(join|leave|heartbeat)$/.test(relativePath)) continue;
           assert.equal((await request(path, match[1].toUpperCase())).status, 401, `${file}: ${match[1]} ${path}`);
@@ -88,7 +89,8 @@ test("API-wide access policy", async (t) => {
         assert.equal((await request(path, "GET", candidate)).status, 200, path);
       }
       assert.equal((await request("/appointments", "POST")).status, 200);
-      for (const path of ["/volunteers", "/event-subscribe", "/notify/subscribe"]) {
+      assert.equal((await request("/notify/subscribe", "POST")).status, 200);
+      for (const path of ["/volunteers", "/event-subscribe"]) {
         assert.equal((await request(path, "POST")).status, 401, path);
         assert.equal((await request(path, "POST", candidate)).status, 200, path);
       }
