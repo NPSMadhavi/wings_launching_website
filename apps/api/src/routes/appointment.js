@@ -1,3 +1,4 @@
+import { requireAdminSection } from "../middlewares/auth.js";
 // src/routes/appointment.js
 
 import express from "express";
@@ -307,7 +308,7 @@ router.post("/", async (req, res) => {
    GET ALL APPOINTMENTS
 ========================================================= */
 
-router.get("/", async (req, res) => {
+router.get("/", requireAdminSection("appointments"), async (req, res) => {
     try {
 
         const sql = `
@@ -389,7 +390,7 @@ router.get("/", async (req, res) => {
    GET SINGLE APPOINTMENT
 ========================================================= */
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAdminSection("appointments"), async (req, res) => {
     try {
 
         const { id } = req.params;
@@ -429,7 +430,7 @@ router.get("/:id", async (req, res) => {
    UPDATE APPOINTMENT
 ========================================================= */
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAdminSection("appointments"), async (req, res) => {
     try {
 
         const { id } = req.params;
@@ -502,7 +503,7 @@ router.put("/:id", async (req, res) => {
    DELETE APPOINTMENT
 ========================================================= */
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdminSection("appointments"), async (req, res) => {
     try {
 
         const { id } = req.params;

@@ -1,3 +1,4 @@
+import RequireCandidate from "@/components/RequireCandidate";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -158,22 +159,22 @@ function Router() {
       <Route path="/article/:slug" component={AnxietyArticlePage} />
       <Route path="/team" component={TeamPage} />
       <Route path="/partners" component={PartnerPage} />
-      <Route path="/career/apply/:id" component={Apply} />
+      <Route path="/career/apply/:id" component={ProtectedApply} />
       <Route path="/career/register" component={CareersRegister} />
       <Route path="/career/verify" component={CareersVerify} />
       <Route path="/career" component={Careers} />
       <Route path="/career/:id" component={JobDetail} />
       {/* Legacy redirects — keep old /careers/* URLs working */}
-      <Route path="/careers/apply/:id" component={Apply} />
+      <Route path="/careers/apply/:id" component={ProtectedApply} />
       <Route path="/careers/register" component={CareersRegister} />
       <Route path="/careers/verify" component={CareersVerify} />
       <Route path="/careers" component={Careers} />
       <Route path="/careers/:id" component={JobDetail} />
-      <Route path="/apply/:id" component={Apply} />
+      <Route path="/apply/:id" component={ProtectedApply} />
       <Route path="/auth" component={Auth} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/candidate/interview-booking/:applicationId" component={CandidatePortalPage} />
-      <Route path="/candidate" component={CandidatePortalPage} />
+      <Route path="/profile" component={ProtectedProfile} />
+      <Route path="/candidate/interview-booking/:applicationId" component={ProtectedCandidatePortalPage} />
+      <Route path="/candidate" component={ProtectedCandidatePortalPage} />
       <Route path="/candidate-portal">
         <Redirect to="/candidate" />
       </Route>
@@ -265,3 +266,9 @@ export default function App() {
     </HelmetProvider>
   );
 }
+
+function ProtectedApply(props) { return <RequireCandidate><Apply {...props} /></RequireCandidate>; }
+
+function ProtectedProfile(props) { return <RequireCandidate><Profile {...props} /></RequireCandidate>; }
+
+function ProtectedCandidatePortalPage(props) { return <RequireCandidate><CandidatePortalPage {...props} /></RequireCandidate>; }

@@ -18,7 +18,7 @@ import {
   useAdminLanguages,
 } from "../components/AdminLanguageDropdown";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { api } from "../lib/api";
+import { api, downloadAdminFile } from "../lib/api";
 
 // =============================================================================
 // TYPES
@@ -3426,15 +3426,14 @@ function AdminContent({ onLogout }: { onLogout: () => void }) {
                                   )}
 
                                   {app.resumePath && (
-                                    <a
-                                      href={app.resumePath}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                    <button
+                                      type="button"
+                                      onClick={() => downloadAdminFile(app.resumePath).catch(() => toast({ title: "Unable to download resume", variant: "destructive" }))}
                                       className="inline-flex items-center gap-2 text-sm text-[#0D4A7A]"
                                     >
                                       <Download className="w-4 h-4" />
-                                      View Resume
-                                    </a>
+                                      Download Resume
+                                    </button>
                                   )}
 
                                   {app.screeningUpdatedAt && (

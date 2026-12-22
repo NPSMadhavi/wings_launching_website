@@ -1,3 +1,4 @@
+import { adminFetch } from "../lib/api";
 import React, { useEffect, useMemo, useState } from "react";
 import {
     Search,
@@ -140,7 +141,7 @@ export default function AppointmentsPage() {
 
     const fetchAppointments = async () => {
         try {
-            const response = await fetch(`${API_BASE}/appointments`);
+            const response = await adminFetch(`${API_BASE}/appointments`);
             const data = await response.json();
             setAppointments(data.appointments || []);
         } catch (error) {
@@ -165,7 +166,7 @@ export default function AppointmentsPage() {
         setDeleting(true);
 
         try {
-            const response = await fetch(
+            const response = await adminFetch(
                 `${API_BASE}/appointments/${deleteTarget}`,
                 {
                     method: "DELETE",
@@ -242,7 +243,7 @@ export default function AppointmentsPage() {
         };
 
         try {
-            const response = await fetch(
+            const response = await adminFetch(
                 `${API_BASE}/appointments/${selectedAppointment.id}`,
                 {
                     method: "PUT",

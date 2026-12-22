@@ -5,6 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "test": "node --test test/*.test.js",
     "predev": "node scripts/free-port.js",
     "dev": "nodemon",
     "free-port": "node scripts/free-port.js"

@@ -1,3 +1,4 @@
+import { adminFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import {
     Plus,
@@ -74,7 +75,7 @@ export default function CounsellingTypesPage() {
             setFetchError("");
             const code = langCode || selectedLangCode || "en";
 
-            const response = await fetch(`/api/counselling-types?lang=${encodeURIComponent(code)}`);
+            const response = await adminFetch(`/api/counselling-types?lang=${encodeURIComponent(code)}`);
             const data = await response.json();
 
             if (data.success) {
@@ -327,7 +328,7 @@ export default function CounsellingTypesPage() {
                 method = "PUT";
             }
 
-            const response = await fetch(url, {
+            const response = await adminFetch(url, {
                 method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
@@ -415,7 +416,7 @@ export default function CounsellingTypesPage() {
                 };
             }
 
-            const response = await fetch(url, {
+            const response = await adminFetch(url, {
                 method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
@@ -540,7 +541,7 @@ export default function CounsellingTypesPage() {
         setDeleting(true);
 
         try {
-            const response = await fetch(
+            const response = await adminFetch(
                 typeof deleteTarget === "string" && deleteTarget.includes("?")
                     ? `/api/counselling-types/${deleteTarget}`
                     : `/api/counselling-types/${deleteTarget}`,

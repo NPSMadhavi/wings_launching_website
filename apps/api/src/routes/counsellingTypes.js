@@ -1,3 +1,4 @@
+import { requireAdminSection } from "../middlewares/auth.js";
 import express from "express";
 import { db, columnExists } from "../config/db.js";
 import { isUniqueViolation } from "../config/pg-helpers.js";
@@ -273,7 +274,7 @@ router.get("/sub/:id", async (req, res) => {
 
 /* ================= CREATE ================= */
 
-router.post("/create", async (req, res) => {
+router.post("/create", requireAdminSection("services"), async (req, res) => {
   try {
     await ensureCounsellingSchema();
 
@@ -387,7 +388,7 @@ router.post("/create", async (req, res) => {
 
 /* ================= UPDATE ================= */
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAdminSection("services"), async (req, res) => {
   try {
     await ensureCounsellingSchema();
 
@@ -514,7 +515,7 @@ router.put("/:id", async (req, res) => {
 });
 
 /* ================= DELETE ================= */
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdminSection("services"), async (req, res) => {
   try {
     const { id } = req.params;
     const { is_sub_type } = req.query;

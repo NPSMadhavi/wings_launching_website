@@ -33,7 +33,8 @@ const CANDIDATE_API_PREFIXES = [
 ];
 
 function usesCandidateAuth(url: string): boolean {
-  return CANDIDATE_API_PREFIXES.some((prefix) => url.startsWith(prefix));
+  return url === "/api/applications" || /^\/api\/jobs\/[^/]+\/apply$/.test(url) ||
+    CANDIDATE_API_PREFIXES.some((prefix) => url.startsWith(prefix));
 }
 
 /** Pick the correct token for the API path (candidate vs admin). */

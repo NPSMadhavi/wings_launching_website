@@ -1,3 +1,4 @@
+import { requireAdminSection } from "../middlewares/auth.js";
 import express from "express";
 import { db } from "../config/db.js";
 import { sendVolunteerApplicationEmail, sendVolunteerStatusUpdateEmail } from "../lib/email.js";
@@ -274,7 +275,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.get("/", async (_req, res) => {
+router.get("/", requireAdminSection("volunteers"), async (_req, res) => {
   try {
     const [rows] = await db.execute(
       `SELECT * FROM volunteer_applications ORDER BY created_at DESC`
@@ -290,7 +291,7 @@ router.get("/", async (_req, res) => {
   }
 });
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireAdminSection("volunteers"), async (req, res) => {
   try {
     const [rows] = await db.execute(
       `SELECT * FROM volunteer_applications WHERE id = ? LIMIT 1`,
@@ -309,7 +310,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAdminSection("volunteers"), async (req, res) => {
   try {
     const body = req.body || {};
     
@@ -409,7 +410,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAdminSection("volunteers"), async (req, res) => {
   try {
     const [rows] = await db.execute(
       `DELETE FROM volunteer_applications WHERE id = ? RETURNING id`,

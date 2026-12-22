@@ -1,3 +1,4 @@
+import { apiAccess } from "../middlewares/apiAccess.js";
 import { Router, type IRouter } from "express";
 import healthRouter from "./health.js";
 import authRouter from "./auth.js";
@@ -24,6 +25,7 @@ import { requireAdmin } from "../middlewares/auth.js";
 
 const router: IRouter = Router();
 
+router.use(apiAccess);
 router.use(healthRouter);
 router.use(authRouter);
 router.use(adminUsersRouter);
@@ -56,10 +58,10 @@ router.use(socialMediaRouter);
 
 // Stub routes for disabled features — return empty arrays so the admin panel
 // doesn't show 404 errors for interview availability endpoints
-router.get("/admin/interview-availability", (_req, res) => res.json([]));
-router.post("/admin/interview-availability/bulk", (_req, res) => res.status(201).json([]));
-router.delete("/admin/interview-availability/:id", (_req, res) => res.json({ ok: true }));
-router.get("/admin/interview-custom-requests", (_req, res) => res.json([]));
+router.get("/admin/interview-availability", requireAdmin, (_req, res) => res.json([]));
+router.post("/admin/interview-availability/bulk", requireAdmin, (_req, res) => res.status(201).json([]));
+router.delete("/admin/interview-availability/:id", requireAdmin, (_req, res) => res.json({ ok: true }));
+router.get("/admin/interview-custom-requests", requireAdmin, (_req, res) => res.json([]));
 
 // ── Admin: Users (candidates) ──────────────────────────────────────────────
 // Ensure is_blocked column exists on candidates table

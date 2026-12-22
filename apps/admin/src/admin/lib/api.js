@@ -38,8 +38,9 @@ function authHeaders(json = true) {
   return headers;
 }
 
-async function apiFetch(path, init = {}) {
-  const res = await fetch(buildApiUrl(path), {
+export async function adminFetch(url, init = {}) {
+  const requestToken = getToken();
+  const res = await fetch(API_ROOT && url.startsWith("/api/") ? `${API_ROOT}${url}` : url, {
     ...init,
     headers: {
       ...authHeaders(!(init.body instanceof FormData)),
@@ -47,18 +48,33 @@ async function apiFetch(path, init = {}) {
     },
   });
 
+  if (res.status === 401 && requestToken && getToken() === requestToken) {
+    sessionStorage.removeItem("wings_admin_token");
+    sessionStorage.removeItem("wings_admin_user");
+    window.dispatchEvent(new CustomEvent("wings-admin-session-expired"));
+  }
+  return res;
+}
+
+export async function downloadAdminFile(url) {
+  const localUrl = url.startsWith("/api/") || (API_ROOT && url.startsWith(`${API_ROOT}/api/`));
+  if (!localUrl) throw new Error("Invalid file URL");
+  const response = await adminFetch(url);
+  if (!response.ok) throw new Error("Unable to download file");
+  const objectUrl = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = url.split("/").pop() || "resume";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
+}
+
+async function apiFetch(path, init = {}) {
+  const res = await adminFetch(buildApiUrl(path), init);
+
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (res.status === 401 && getToken()) {
-      const message = data?.error || "Unauthorised";
-
-      if (/invalid token|unauthorised|expired/i.test(message)) {
-        sessionStorage.removeItem("wings_admin_token");
-        window.dispatchEvent(new CustomEvent("wings-admin-session-expired"));
-      }
-    }
-
     throw new Error(data?.error || "Request failed");
   }
 

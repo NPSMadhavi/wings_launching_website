@@ -1,3 +1,4 @@
+import { adminFetch } from "../lib/api";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -62,7 +63,7 @@ export default function VolunteerAdmin() {
 
   const fetchVolunteers = async () => {
     try {
-      const response = await fetch(`${API_BASE}/volunteers`);
+      const response = await adminFetch(`${API_BASE}/volunteers`);
       const data = await response.json();
       setVolunteers(data.volunteers || []);
     } catch (error) {
@@ -84,7 +85,7 @@ export default function VolunteerAdmin() {
     if (deleteTarget == null) return;
     setDeleting(true);
     try {
-      const response = await fetch(`${API_BASE}/volunteers/${deleteTarget}`, { method: "DELETE" });
+      const response = await adminFetch(`${API_BASE}/volunteers/${deleteTarget}`, { method: "DELETE" });
       const data = await response.json();
       if (!response.ok) {
         return;
@@ -129,7 +130,7 @@ export default function VolunteerAdmin() {
 
   const handleUpdate = async () => {
     try {
-      const response = await fetch(`${API_BASE}/volunteers/${selectedVolunteer.id}`, {
+      const response = await adminFetch(`${API_BASE}/volunteers/${selectedVolunteer.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editFormData),

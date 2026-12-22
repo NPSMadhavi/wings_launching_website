@@ -1,3 +1,5 @@
+import { getCandidateJwtSecret } from "./middlewares/candidateAuth.js";
+import { apiAccess } from "./middlewares/apiAccess.js";
 import express from "express";
 import cors from "cors";
 import path from "path";
@@ -38,10 +40,12 @@ import {
   isDuplicateColumnError,
   isDuplicateTableError,
 } from "./config/pg-helpers.js";
-import { requireAdmin } from "./middlewares/auth.js";
+import { requireAdmin, getJwtSecret } from "./middlewares/auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+getCandidateJwtSecret();
+getJwtSecret(); // Fail startup if production authentication is not configured.
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -120,6 +124,8 @@ app.use(
   })
 );
 
+app.use("/api", apiAccess);
+
 const uploadsPath = path.resolve(__dirname, "../uploads");
 app.use("/api/uploads", express.static(uploadsPath));
 
@@ -143,10 +149,7 @@ app.get("/api/health", (_req, res) => {
     server: "Running",
     timestamp: new Date(),
     project: "Wings-Project 28July / Wings-Project 23July",
-    cwd: process.cwd(),
-    envPath: ms.envPath,
     microsoftConfigured: ms.configured,
-    microsoftMissing: ms.missing,
   });
 });
 

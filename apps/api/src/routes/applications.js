@@ -1,3 +1,4 @@
+import { requireCandidate } from "../middlewares/candidateAuth.js";
 import "../config/env.js";
 import { Router } from "express";
 import multer from "multer";
@@ -14,29 +15,8 @@ import {
 } from "../config/db.js";
 
 import { and, eq, desc } from "drizzle-orm";
-import jwt from "jsonwebtoken";
 
 import { requireAdmin } from "../middlewares/auth.js";
-const CANDIDATE_SECRET =
-  process.env.CANDIDATE_JWT_SECRET ?? "wings-candidate-secret-2025";
-
-function requireCandidate(req, res, next) {
-  const token =
-    req.headers.authorization?.replace("Bearer ", "") ||
-    req.query?.token;
-
-  if (!token) {
-    res.status(401).json({ error: "Unauthorised" });
-    return;
-  }
-
-  try {
-    req.candidate = jwt.verify(token, CANDIDATE_SECRET);
-    next();
-  } catch {
-    res.status(401).json({ error: "Invalid token" });
-  }
-}
 
 import {
   broadcastToAdmin,
@@ -328,7 +308,7 @@ const resumeStorage = multer.diskStorage({
     const ext = path.extname(file.originalname);
     cb(
       null,
-      `resume-${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`
+      `resume-${req.candidate.id}-${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`
     );
   }
 });
@@ -496,6 +476,9 @@ router.post(
   async (req, res) => {
     try {
       const { jobId, coverLetter, resumePath } = req.body || {};
+      if (resumePath && !new RegExp('^/api/uploads/resume-' + req.candidate.id + '-[0-9]+-[a-z0-9]+\\.(pdf|doc|docx)$', 'i').test(resumePath)) {
+        return res.status(403).json({ error: "Resume does not belong to this candidate" });
+      }
 
       if (!jobId) {
         return res.status(400).json({ error: "jobId is required" });

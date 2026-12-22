@@ -27,7 +27,7 @@ import NotifyMailsAdmin from "./Pages/NotifyMailsAdmin";
 import EmailsAdmin from "./Pages/EmailsAdmin";
 
 function AdminRoutes() {
-  const { token, user } = useAuth();
+  const { token, user, loadingUser, canAccess } = useAuth();
   const [location, navigate] = useLocation();
 
   useEffect(() => {
@@ -67,6 +67,34 @@ function AdminRoutes() {
 
   if (!token) {
     return <Login />;
+  }
+
+  if (loadingUser || !user) {
+    return <div role="status" className="p-8 text-center">Verifying your session…</div>;
+  }
+
+  const section = {
+    "/admin": "dashboard",
+    "/admin/team": "team",
+    "/admin/articles": "articles",
+    "/admin/careers": "careers",
+    "/admin/events": "events",
+    "/admin/appointments": "appointments",
+    "/admin/volunteers": "volunteers",
+    "/admin/counselling-types": "services",
+    "/admin/partners": "partners",
+    "/admin/testimonials": "testimonials",
+    "/admin/social-media": "social-media",
+    "/admin/user-management": "user-management",
+    "/admin/users-management": "user-management",
+    "/admin/visitors": "visitors",
+    "/admin/settings/primary-cc-mails": "mails",
+    "/admin/settings/notify-mails": "mails",
+    "/admin/settings/emails": "mails",
+  }[location.replace(/\/$/, "") || "/admin"];
+
+  if (section && !canAccess(section)) {
+    return <AdminLayout><div role="alert" className="p-8">You do not have access to this page.</div></AdminLayout>;
   }
 
   return (

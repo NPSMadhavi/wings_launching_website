@@ -1,0 +1,1082 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/admin/me",
+    "source": "adminUsers.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/system-sections",
+    "source": "adminUsers.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/system-users",
+    "source": "adminUsers.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/system-users",
+    "source": "adminUsers.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/system-users/:id",
+    "source": "adminUsers.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/system-users/:id",
+    "source": "adminUsers.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/system-users/:id/status",
+    "source": "adminUsers.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/applications",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/applications/:id",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/applications/:id/internal-remarks",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/applications/:id/meeting-link",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/applications/:id/qa",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/applications/:id/questions",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/applications/:id/request-reschedule",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/applications/:id/resend-confirmation",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/applications/:id/schedule-interview",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/applications/:id/status",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/mcq/generate/:appId",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/mcq/invite/:appId",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/mcq/override/:appId",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/mcq/report/:appId/email",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/mcq/session/:appId",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/mcq/sessions/:sessionId/void",
+    "source": "applications.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/notifications/stream",
+    "source": "applications.js",
+    "authentication": "Administrator with full access"
+  },
+  {
+    "method": "POST",
+    "path": "/api/applications",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/applications/check/:jobId",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/applications/upload",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/candidate/applications",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/candidate/notifications/stream",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/jobs/:jobId/apply",
+    "source": "applications.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/appointments",
+    "source": "appointment.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/appointments",
+    "source": "appointment.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/appointments/:id",
+    "source": "appointment.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/appointments/:id",
+    "source": "appointment.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/appointments/:id",
+    "source": "appointment.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/articles/:articleId/languages",
+    "source": "articleLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/articles/:articleId/languages/:languageId",
+    "source": "articleLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/articles/:articleId/translate/:langCode",
+    "source": "articleLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/documents",
+    "source": "articleLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/languages",
+    "source": "articleLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/articles",
+    "source": "articles.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/articles",
+    "source": "articles.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/articles/:id",
+    "source": "articles.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/articles/:id",
+    "source": "articles.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/articles",
+    "source": "articles.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/articles/by-slug/:slug",
+    "source": "articles.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/login",
+    "source": "auth.js",
+    "authentication": "Credentials; no existing token"
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/logout",
+    "source": "auth.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/applications/:id/book-interview",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/applications/:id/request-interview-time",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/candidate/interview-availability",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/login",
+    "source": "candidates.js",
+    "authentication": "Credentials; no existing token"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/logout",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/candidate/me",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/register",
+    "source": "candidates.js",
+    "authentication": "Primary administrator"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/send-mobile-otp",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/candidate/verify-mobile-otp",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profile",
+    "source": "candidates.js",
+    "authentication": "Candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/counselling-sub-types/:id/languages",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/counselling-sub-types/:id/languages/:languageId",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/counselling-sub-types/:id/translate/:langCode",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/counselling-types/:id/languages",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/counselling-types/:id/languages/:languageId",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/counselling-types/:id/translate/:langCode",
+    "source": "counsellingLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/counselling-types",
+    "source": "counsellingTypes.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/counselling-types/:id",
+    "source": "counsellingTypes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/counselling-types/:id",
+    "source": "counsellingTypes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/counselling-types/create",
+    "source": "counsellingTypes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/counselling-types/sub/:id",
+    "source": "counsellingTypes.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/settings/emails",
+    "source": "emailRecipients.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/settings/emails",
+    "source": "emailRecipients.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/settings/emails/:id",
+    "source": "emailRecipients.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/settings/emails/:id",
+    "source": "emailRecipients.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/categories/:id/languages",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/categories/:id/languages/:languageId",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/categories/:id/translate/:langCode",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/events/:id/languages",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/events/:id/languages/:languageId",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/events/:id/translate/:langCode",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/jobs/:id/languages",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/jobs/:id/languages/:languageId",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/jobs/:id/translate/:langCode",
+    "source": "eventJobLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/events",
+    "source": "events.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/events",
+    "source": "events.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/events/:id",
+    "source": "events.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/events/:id",
+    "source": "events.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/events",
+    "source": "events.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/events/stream",
+    "source": "events.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/event-subscribers",
+    "source": "eventSubcriber.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/event-subscribers/:id",
+    "source": "eventSubcriber.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/event-subscribe",
+    "source": "eventSubcriber.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/settings/primary-cc-mails",
+    "source": "formSubmissionEmails.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/settings/primary-cc-mails/:id",
+    "source": "formSubmissionEmails.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/settings/primary-cc-mails/:id",
+    "source": "formSubmissionEmails.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/settings/primary-cc-mails/:id",
+    "source": "formSubmissionEmails.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/settings/primary-cc-mails/bulk-delete",
+    "source": "formSubmissionEmails.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/jobs",
+    "source": "jobs.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/jobs",
+    "source": "jobs.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/jobs/:id",
+    "source": "jobs.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/jobs/:id",
+    "source": "jobs.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/jobs/:id",
+    "source": "jobs.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/jobs/by-job-id/:jobId",
+    "source": "jobs.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/notify-subscribers",
+    "source": "notify.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/notify-subscribers/:id",
+    "source": "notify.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/notify/subscribe",
+    "source": "notify.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/notify/unsubscribe/:token",
+    "source": "notify.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/notify/unsubscribe/:token/confirm",
+    "source": "notify.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/notify/unsubscribe/:token/confirm",
+    "source": "notify.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/notify/unsubscribe/:token/status",
+    "source": "notify.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/partners",
+    "source": "partners.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/partners",
+    "source": "partners.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/partners/:id",
+    "source": "partners.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/partners/:id",
+    "source": "partners.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/partners/:id",
+    "source": "partners.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/partners",
+    "source": "partners.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/partners/:id/languages",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/partners/:id/languages/:languageId",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/partners/:id/translate/:langCode",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/testimonials/:id/languages",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/testimonials/:id/languages/:languageId",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/testimonials/:id/translate/:langCode",
+    "source": "partnerTestimonialLanguageRoutes.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/interview-availability",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/interview-availability",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/interview-availability/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/interview-availability/bulk",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/interview-bookings",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/interview-custom-requests",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/interview-dates",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/interview-dates/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/interview-dates/bulk-update",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/interview-dates/toggle",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/notifications",
+    "source": "server.js",
+    "authentication": "Administrator with full access"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/notifications/:id/read",
+    "source": "server.js",
+    "authentication": "Administrator with full access"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/notifications/read-all",
+    "source": "server.js",
+    "authentication": "Administrator with full access"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/notifications/unread",
+    "source": "server.js",
+    "authentication": "Administrator with full access"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/slot-settings",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/slot-settings/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/users/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/users/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/users/:id/block",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/categories",
+    "source": "server.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/categories",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/categories/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/categories/:id",
+    "source": "server.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/health",
+    "source": "server.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test",
+    "source": "server.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/social-media",
+    "source": "socialMedia.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/social-media",
+    "source": "socialMedia.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/social-media/:id",
+    "source": "socialMedia.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/social-media/:id",
+    "source": "socialMedia.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/social-media",
+    "source": "socialMedia.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/uploads/:filename",
+    "source": "static files",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/uploads/documents/:filename",
+    "source": "static files",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/team",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/team",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/team/:id",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/team/:id",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/team/group-photo",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/team/group-photo",
+    "source": "team.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/team",
+    "source": "team.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/team/group-photo",
+    "source": "team.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/testimonials",
+    "source": "testimonials.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/testimonials",
+    "source": "testimonials.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/admin/testimonials/:id",
+    "source": "testimonials.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/testimonials/:id",
+    "source": "testimonials.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/admin/testimonials/:id",
+    "source": "testimonials.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/testimonials",
+    "source": "testimonials.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/upload",
+    "source": "upload.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/visitors/heartbeat",
+    "source": "visitors.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/visitors/join",
+    "source": "visitors.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "POST",
+    "path": "/api/visitors/leave",
+    "source": "visitors.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/visitors/live-count",
+    "source": "visitors.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/visitors/public-total",
+    "source": "visitors.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/visitors/stats",
+    "source": "visitors.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/volunteers",
+    "source": "volunteers.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "POST",
+    "path": "/api/volunteers",
+    "source": "volunteers.js",
+    "authentication": "Authenticated administrator or candidate"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/volunteers/:id",
+    "source": "volunteers.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "GET",
+    "path": "/api/volunteers/:id",
+    "source": "volunteers.js",
+    "authentication": "Administrator + section permission"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/volunteers/:id",
+    "source": "volunteers.js",
+    "authentication": "Administrator + section permission"
+  }
+]

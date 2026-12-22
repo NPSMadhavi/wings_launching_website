@@ -1,3 +1,4 @@
+import { requireCandidate, getCandidateJwtSecret } from "../middlewares/candidateAuth.js";
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -16,11 +17,8 @@ import {
 
 const router = Router();
 
-const CANDIDATE_SECRET =
-  process.env.CANDIDATE_JWT_SECRET ?? "wings-candidate-secret-2025";
-
 function candidateToken(id, email) {
-  return jwt.sign({ id, email, role: "candidate" }, CANDIDATE_SECRET, {
+  return jwt.sign({ id, email, role: "candidate" }, getCandidateJwtSecret(), {
     expiresIn: "30d",
   });
 }
@@ -42,22 +40,6 @@ function scheduledStatusAfterBooking(currentStatus) {
       return "Interview Scheduled";
     default:
       return "Interview Scheduled";
-  }
-}
-
-export function requireCandidate(req, res, next) {
-  const token =
-    req.headers.authorization?.replace("Bearer ", "") || req.query?.token;
-
-  if (!token) {
-    return res.status(401).json({ error: "Unauthorised" });
-  }
-
-  try {
-    req.candidate = jwt.verify(token, CANDIDATE_SECRET);
-    next();
-  } catch {
-    return res.status(401).json({ error: "Invalid token" });
   }
 }
 
@@ -167,6 +149,7 @@ router.post("/candidate/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid email or password" });
     }
 
+    if (candidate.is_blocked) return res.status(403).json({ error: "Account has been blocked" });
     const token = candidateToken(candidate.id, candidate.email);
 
     res.json({
@@ -381,7 +364,6 @@ router.get("/candidate/applications", requireCandidate, async (req, res) => {
     res.status(500).json({ error: err.message || "Failed to fetch applications" });
   }
 });
-
 
 /* ─── Candidate: List interview slots offered for a specific application ─ */
 router.get("/candidate/interview-availability", requireCandidate, async (req, res) => {
