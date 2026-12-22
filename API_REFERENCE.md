@@ -51,7 +51,7 @@ Base path: `/api`. Website content reads and visitor heartbeats are public so th
 | Method | Endpoint | Authentication |
 |---|---|---|
 | GET | `/api/appointments` | Administrator + section permission |
-| POST | `/api/appointments` | Authenticated administrator or candidate |
+| POST | `/api/appointments` | Public booking submission; reading or modifying bookings remains admin-only |
 | DELETE | `/api/appointments/:id` | Administrator + section permission |
 | GET | `/api/appointments/:id` | Administrator + section permission |
 | PUT | `/api/appointments/:id` | Administrator + section permission |

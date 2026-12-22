@@ -24,7 +24,7 @@ test("sensitive routes require an active administrator with section access", asy
   db.query = async () => [[], []];
   pool.query = async () => ({ rows: account ? [account] : [] });
 
-  const { default: appointments } = await import("../src/routes/appointment.js");
+  const { default: appointments, createAppointmentHandler } = await import("../src/routes/appointment.js");
   const { default: volunteers } = await import("../src/routes/volunteers.js");
   const { default: services } = await import("../src/routes/counsellingTypes.js");
   const app = express();
@@ -105,6 +105,60 @@ test("sensitive routes require an active administrator with section access", asy
       pool.query = async () => { throw new Error("Database unavailable"); };
       assert.equal((await request("/api/appointments", "GET", token())).status, 503);
       pool.query = async () => ({ rows: [] });
+    });
+
+    await t.test("guest booking reaches validation while existing records remain private", async () => {
+      const response = await fetch(`${origin}/api/appointments`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      assert.equal(response.status, 400);
+      assert.match((await response.json()).message, /Missing required fields/);
+      for (const [method, suffix] of [["GET", ""], ["GET", "/1"], ["PUT", "/1"], ["PATCH", "/1"], ["DELETE", "/1"], ["POST", "/1"]]) {
+        assert.equal((await request(`/api/appointments${suffix}`, method)).status, 401);
+      }
+    });
+
+    await t.test("a valid guest booking returns 201 without database or email side effects", async () => {
+      const previousExecute = db.execute;
+      const inserted = [];
+      const confirmed = [];
+      db.execute = async (sql, values) => {
+        assert.match(sql, /INSERT INTO appointments/);
+        inserted.push(values);
+        return [{ insertId: 42 }, []];
+      };
+      const bookingApp = express();
+      bookingApp.use(express.json());
+      bookingApp.use("/api", apiAccess);
+      bookingApp.post("/api/appointments", createAppointmentHandler(async (booking) => {
+        confirmed.push(booking);
+        return true;
+      }));
+      const bookingServer = bookingApp.listen(0, "127.0.0.1");
+      await new Promise((resolve) => bookingServer.once("listening", resolve));
+      try {
+        const payload = {
+          nric_fin_number: "TEST-REF", name: "Booking regression test", age: 31,
+          gender: "Other", nationality: "Test", email: "booking@example.invalid",
+          phone: "00000000", description: "Automated regression test",
+          counselling_type: "Counselling", enquirer_type: "Self",
+        };
+        const response = await fetch(`http://127.0.0.1:${bookingServer.address().port}/api/appointments`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+        });
+        assert.equal(response.status, 201);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        const result = await response.json();
+        assert.equal(result.success, true);
+        assert.equal(result.appointment.id, 42);
+        assert.equal(result.emailSent, true);
+        assert.equal(inserted.length, 1);
+        assert.equal(confirmed.length, 1);
+        assert.equal(confirmed[0].email, payload.email);
+      } finally {
+        await new Promise((resolve) => bookingServer.close(resolve));
+        db.execute = previousExecute;
+      }
     });
 
     await t.test("authenticated forms still reach validation", async () => {

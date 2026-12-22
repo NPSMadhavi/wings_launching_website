@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Loader2, Eye, EyeOff, ChevronRight, X } from "lucide-react";
 
@@ -355,7 +355,6 @@ export function CandidateAuthModal() {
               </button>
 
               {/* Forgot Password */}
-              <div className="text-center"><Link href="/admin" onClick={closeAuthModal} className="text-[#0D4A7A] underline">Staff sign in</Link></div>
               <div className="text-center pt-2">
                 <button
                   type="button"

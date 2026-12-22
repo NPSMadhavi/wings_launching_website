@@ -18,7 +18,7 @@ const signedInReads = [
   /^\/auth\/(logout|microsoft|microsoft\/status|microsoft\/callback)$/,
 ];
 const signedInPosts = [
-  /^\/(appointments|volunteers|event-subscribe|notify\/subscribe)$/,
+  /^\/(volunteers|event-subscribe|notify\/subscribe)$/,
   /^\/notify\/unsubscribe\/[^/]+\/confirm$/,
 ];
 
@@ -52,8 +52,23 @@ export function apiAccess(req, res, next) {
   const normalized = path.toLowerCase();
   const read = req.method === "GET" || req.method === "HEAD";
 
+  // Navigation behaviour only: published content still needs to be available
+  // to the public website. These headers do not replace token authorization.
+  if (read && !normalized.startsWith("/uploads/")) {
+    res.vary("Sec-Fetch-Mode");
+    res.vary("Sec-Fetch-Dest");
+    const navigation = req.get("Sec-Fetch-Mode") === "navigate" ||
+      ["document", "iframe", "frame"].includes(req.get("Sec-Fetch-Dest"));
+    if (navigation) return requireSignedIn(req, res, next);
+  }
+
   // Login must accept credentials before a bearer token can be issued.
   if (req.method === "POST" && /^\/(admin|candidate)\/login$/.test(normalized)) return next();
+  // The public booking form creates a request; it cannot read existing records.
+  if (req.method === "POST" && normalized === "/appointments") {
+    res.setHeader("Cache-Control", "no-store");
+    return next();
+  }
   if (normalized === "/auth/session") return requireSignedIn(req, res, next);
   if (normalized === "/candidate/register") return requireAdmin(req, res, () => {
     if (!req.admin.isSuperAdmin) return res.status(403).json({ error: "Access denied" });

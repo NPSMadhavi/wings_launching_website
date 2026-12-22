@@ -45,7 +45,7 @@ ensureAppointmentColumns();
    CREATE APPOINTMENT
 ========================================================= */
 
-router.post("/", async (req, res) => {
+export const createAppointmentHandler = (sendConfirmation = sendAppointmentConfirmationEmail) => async (req, res) => {
     try {
         const {
             nric_fin_number,
@@ -253,7 +253,7 @@ router.post("/", async (req, res) => {
             attachments: fileList
         };
 
-        const emailSent = await sendAppointmentConfirmationEmail(appointment);
+        const emailSent = await sendConfirmation(appointment);
         if (!emailSent) {
             console.error("Appointment email send failed for appointment id:", result.insertId, "recipients:", email, "and counselling center");
             broadcastToAdmin("email_failed", {
@@ -302,7 +302,9 @@ router.post("/", async (req, res) => {
             message: error.message || "Server error"
         });
     }
-});
+};
+
+router.post("/", createAppointmentHandler());
 
 /* =========================================================
    GET ALL APPOINTMENTS

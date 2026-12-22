@@ -189,7 +189,7 @@
     "method": "POST",
     "path": "/api/appointments",
     "source": "appointment.js",
-    "authentication": "Authenticated administrator or candidate"
+    "authentication": "Public booking submission; reading or modifying bookings remains admin-only"
   },
   {
     "method": "DELETE",

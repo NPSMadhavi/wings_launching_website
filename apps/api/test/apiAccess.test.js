@@ -51,6 +51,7 @@ test("API-wide access policy", async (t) => {
           const prefix = { "appointment.js": "/appointments", "volunteers.js": "/volunteers", "counsellingTypes.js": "/counselling-types" }[file] || "";
           const path = (prefix + match[2]).replace(/:[^/]+/g, "1");
           const relativePath = path.replace(/\/$/, "");
+          if (match[1] === "post" && relativePath === "/appointments") continue;
           if (match[1] === "get" && publicReadPaths.has(relativePath)) continue;
           if (match[1] === "post" && /^\/visitors\/(join|leave|heartbeat)$/.test(relativePath)) continue;
           assert.equal((await request(path, match[1].toUpperCase())).status, 401, `${file}: ${match[1]} ${path}`);
@@ -86,7 +87,8 @@ test("API-wide access policy", async (t) => {
         assert.equal(response.status, 200, path);
         assert.equal((await request(path, "GET", candidate)).status, 200, path);
       }
-      for (const path of ["/appointments", "/volunteers", "/event-subscribe", "/notify/subscribe"]) {
+      assert.equal((await request("/appointments", "POST")).status, 200);
+      for (const path of ["/volunteers", "/event-subscribe", "/notify/subscribe"]) {
         assert.equal((await request(path, "POST")).status, 401, path);
         assert.equal((await request(path, "POST", candidate)).status, 200, path);
       }
@@ -99,6 +101,30 @@ test("API-wide access policy", async (t) => {
       for (const path of ["/visitors/join", "/visitors/leave", "/visitors/heartbeat"]) {
         assert.equal((await request(path, "POST")).status, 200);
       }
+    });
+    await t.test("address-bar API navigation requires authentication while website fetching works", async () => {
+      for (const path of ["/events", "/articles", "/jobs", "/team"]) {
+        const navigation = await fetch(origin + path, {
+          headers: { "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate" },
+        });
+        assert.equal(navigation.status, 401, path);
+        assert.deepEqual(await navigation.json(), { error: "Unauthorised" });
+        assert.equal(navigation.headers.get("cache-control"), "no-store");
+        assert.match(navigation.headers.get("vary"), /Sec-Fetch-Dest/i);
+        const content = await request(path);
+        assert.equal(content.status, 200, path);
+        assert.match(content.headers.get("vary"), /Sec-Fetch-Mode/i);
+      }
+      assert.equal((await fetch(`${origin}/events`, {
+        headers: { "Sec-Fetch-Dest": "document", Authorization: `Bearer ${candidate}` },
+      })).status, 200);
+      // Native images/article downloads continue to work on the public site.
+      assert.equal((await fetch(`${origin}/uploads/documents/article.pdf`, {
+        headers: { "Sec-Fetch-Dest": "document" },
+      })).status, 200);
+      assert.equal((await fetch(`${origin}/appointments`, {
+        headers: { "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors" },
+      })).status, 401);
     });
     await t.test("credential login works and registration remains protected", async () => {
       for (const path of ["/admin/login", "/candidate/login"]) {
@@ -123,7 +149,7 @@ test("API-wide access policy", async (t) => {
       for (const path of ["/appointments", "/auth/session", "/candidate/me"]) {
         assert.equal((await fetch(origin + path, { headers: { Cookie: cookie } })).status, 401);
       }
-      assert.equal((await fetch(`${origin}/appointments`, { method: "POST", headers: { Cookie: cookie } })).status, 401);
+      assert.equal((await fetch(`${origin}/volunteers`, { method: "POST", headers: { Cookie: cookie } })).status, 401);
       blocked = true;
       assert.equal((await fetch(`${origin}/uploads/resume-9-1700000000-test.pdf`, { headers: { Cookie: cookie } })).status, 401);
       blocked = false;

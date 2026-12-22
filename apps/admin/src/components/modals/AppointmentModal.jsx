@@ -1170,7 +1170,7 @@ const handleSubmit = async (e) => {
     const data = await response.json();
 
     if (!response.ok) {
-      alert(data.message || t("appointmentModal.errors.bookingFailed"));
+      alert(data.message || data.error || t("appointmentModal.errors.bookingFailed"));
       return;
     }
 
