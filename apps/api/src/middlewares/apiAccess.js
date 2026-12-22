@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { pool } from "../config/db.js";
 import { requireAdmin } from "./auth.js";
 import { requireCandidate } from "./candidateAuth.js";
+import { requestToken } from "./authTransport.js";
 
 // Every data endpoint requires authentication, including site content and forms.
 const signedInReads = [
@@ -52,6 +53,7 @@ export function apiAccess(req, res, next) {
 
   // Login must accept credentials before a bearer token can be issued.
   if (req.method === "POST" && /^\/(admin|candidate)\/login$/.test(normalized)) return next();
+  if (normalized === "/auth/session") return requireSignedIn(req, res, next);
   if (normalized === "/candidate/register") return requireAdmin(req, res, () => {
     if (!req.admin.isSuperAdmin) return res.status(403).json({ error: "Access denied" });
     return next();
@@ -76,7 +78,7 @@ export function apiAccess(req, res, next) {
 }
 
 function requirePrivateResume(req, res, next, path) {
-  const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const token = requestToken(req, "candidate") || requestToken(req, "admin");
   // Unverified role only selects the verifier; neither branch trusts it for access.
   if (jwt.decode(token || "")?.role === "candidate") {
     return requireCandidate(req, res, async () => {
@@ -96,8 +98,8 @@ function requirePrivateResume(req, res, next, path) {
   });
 }
 
-function requireSignedIn(req, res, next) {
-  const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+export function requireSignedIn(req, res, next) {
+  const token = requestToken(req, "candidate") || requestToken(req, "admin");
   return jwt.decode(token || "")?.role === "candidate"
     ? requireCandidate(req, res, next) : requireAdmin(req, res, next);
 }

@@ -2,7 +2,7 @@
 
 Extracted from local `apps/api/src/server.js` registrations; live deployment has not been verified.
 
-180 unique method/path registrations, including static upload patterns.
+182 unique method/path registrations, including static upload patterns.
 
 Base path: `/api`. Send `Authorization: Bearer <token>` except on the two credential-login POST endpoints. Unauthenticated data requests return HTTP 401 with `{"error":"Unauthorised"}`. Insufficient permission returns HTTP 403. Replace colon parameters with actual values. Express implicitly supports HEAD on GET routes; CORS OPTIONS preflight is handled separately.
 
@@ -81,6 +81,8 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 
 | Method | Endpoint | Authentication |
 |---|---|---|
+| GET | `/api/auth/session` | Authenticated administrator or candidate; verifies session and enables native media |
+| DELETE | `/api/auth/session` | Authenticated administrator or candidate; clears native media session |
 | POST | `/api/admin/login` | Credentials; no existing token |
 | GET | `/api/auth/logout` | Authenticated administrator or candidate |
 

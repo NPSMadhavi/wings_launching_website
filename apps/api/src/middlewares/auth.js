@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { randomBytes } from "node:crypto";
 import { pool } from "../config/db.js";
 import { getAdminEmail } from "../config/microsoftConfig.js";
+import { requestToken } from "./authTransport.js";
 
 const developmentSecret = randomBytes(32).toString("hex");
 const verified = Symbol("verifiedAdmin");
@@ -18,10 +19,7 @@ function getJwtSecret() {
 export async function requireAdmin(req, res, next) {
   if (req[verified]) return next();
   res.setHeader("Cache-Control", "no-store");
-  // EventSource cannot send an Authorization header. Limit query tokens to SSE.
-  const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1] ||
-    (req.method === "GET" && req.path === "/admin/notifications/stream" &&
-      typeof req.query.token === "string" ? req.query.token : null);
+  const token = requestToken(req, "admin");
 
   if (!token) {
     return res.status(401).json({ error: "Unauthorised" });

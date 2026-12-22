@@ -288,6 +288,18 @@
     "authentication": "Authenticated administrator or candidate"
   },
   {
+    "method": "DELETE",
+    "path": "/api/auth/session",
+    "source": "auth.js",
+    "authentication": "Authenticated administrator or candidate; bearer token required"
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/session",
+    "source": "auth.js",
+    "authentication": "Authenticated administrator or candidate; bearer token required"
+  },
+  {
     "method": "POST",
     "path": "/api/candidate/applications/:id/book-interview",
     "source": "candidates.js",

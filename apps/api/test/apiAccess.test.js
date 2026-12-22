@@ -7,6 +7,7 @@ import { pool } from "../src/config/db.js";
 import { getJwtSecret } from "../src/middlewares/auth.js";
 import { getCandidateJwtSecret } from "../src/middlewares/candidateAuth.js";
 import { apiAccess } from "../src/middlewares/apiAccess.js";
+import authRouter from "../src/routes/auth.js";
 
 test("API-wide access policy", async (t) => {
   const saved = { ...process.env };
@@ -23,6 +24,7 @@ test("API-wide access policy", async (t) => {
     : ownsResume ? [{ id: 1 }] : [] });
   const app = express();
   app.use("/api", apiAccess);
+  app.use("/api", authRouter);
   app.use((_req, res) => res.json({ reached: true }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
@@ -83,12 +85,33 @@ test("API-wide access policy", async (t) => {
     });
     await t.test("only credential login permits anonymous access", async () => {
       for (const path of ["/admin/login", "/candidate/login"]) {
-        assert.equal((await request(path, "POST")).status, 200);
+        // This test app mounts the real admin login and a candidate-route stub.
+        assert.equal((await request(path, "POST")).status, path === "/admin/login" ? 400 : 200);
         assert.equal((await request(path)).status, 401);
       }
       assert.equal((await request("/candidate/register", "POST")).status, 401);
       assert.equal((await request("/candidate/register", "POST", candidate)).status, 401);
       assert.equal((await request("/team", "GET", "invalid")).status, 401);
+    });
+    await t.test("verified media cookies support native images without opening data APIs", async () => {
+      const session = await request("/auth/session", "GET", candidate);
+      assert.equal(session.status, 200);
+      const setCookie = session.headers.getSetCookie().find((cookie) => cookie.startsWith("wings_candidate_assets="));
+      assert.match(setCookie, /HttpOnly/i);
+      assert.match(setCookie, /SameSite=Lax/i);
+      const cookie = setCookie.split(";")[0];
+      const media = await fetch(`${origin}/uploads/photo.jpg`, { headers: { Cookie: cookie } });
+      assert.equal(media.status, 200);
+      for (const path of ["/jobs", "/auth/session", "/candidate/me"]) {
+        assert.equal((await fetch(origin + path, { headers: { Cookie: cookie } })).status, 401);
+      }
+      assert.equal((await fetch(`${origin}/visitors/join`, { method: "POST", headers: { Cookie: cookie } })).status, 401);
+      blocked = true;
+      assert.equal((await fetch(`${origin}/uploads/photo.jpg`, { headers: { Cookie: cookie } })).status, 401);
+      blocked = false;
+      const logout = await request("/auth/session", "DELETE", candidate);
+      assert.equal(logout.status, 200);
+      assert.match(logout.headers.get("set-cookie"), /Expires=Thu, 01 Jan 1970/i);
     });
     await t.test("candidate routes require a live, unblocked candidate account", async () => {
       for (const path of ["/candidate/me", "/profile", "/candidate/applications", "/candidate/interview-availability", "/applications/check/1"]) {

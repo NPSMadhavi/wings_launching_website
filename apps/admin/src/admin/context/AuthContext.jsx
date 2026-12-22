@@ -17,6 +17,10 @@ export function AuthProvider({ children }) {
     try {
       setLoadingUser(true);
       const profile = await api.getMe();
+      const session = await fetch(`${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/api/auth/session`, {
+        headers: { Authorization: `Bearer ${authToken}` }, credentials: "include",
+      });
+      if (!session.ok) throw new Error("Unable to verify session");
       if (sessionStorage.getItem("wings_admin_token") !== authToken) return;
       if (!profile?.email || !profile.isActive) throw new Error("Invalid profile");
       setUser(profile);
@@ -60,13 +64,17 @@ export function AuthProvider({ children }) {
     setUser(null);
     setLoadingUser(true);
     setToken(newToken);
+    window.dispatchEvent(new Event("wings-site-session-changed"));
   };
 
   const logout = () => {
+    const currentToken = sessionStorage.getItem("wings_admin_token");
+    if (currentToken) void fetch(`${(import.meta.env.VITE_API_URL || "").replace(/\/$/, "")}/api/auth/session`, { method: "DELETE", headers: { Authorization: `Bearer ${currentToken}` }, credentials: "include" }).catch(() => {});
     sessionStorage.removeItem("wings_admin_token");
     sessionStorage.removeItem("wings_admin_user");
     setToken(null);
     setUser(null);
+    window.dispatchEvent(new Event("wings-site-session-changed"));
   };
 
   // Helper to determine if user can access a specific section

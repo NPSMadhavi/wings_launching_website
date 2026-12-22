@@ -1,4 +1,5 @@
 import RequireCandidate from "@/components/RequireCandidate";
+import RequireSiteSession from "@/components/RequireSiteSession";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -119,6 +120,7 @@ function SharedNavbar() {
 
   const isInterviewBooking = location.startsWith("/candidate/interview-booking/");
   const hidden =
+    location === "/auth" ||
     location.startsWith("/admin") ||
     location.startsWith("/unsubscribe") ||
     ((location === "/candidate" || location.startsWith("/candidate/")) && !isInterviewBooking);
@@ -242,6 +244,7 @@ export default function App() {
           <CandidateAuthProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <AppointmentProvider>
+                <RequireSiteSession>
 
                 <div className="page-wrapper">
                   <ContentProtection />
@@ -255,6 +258,7 @@ export default function App() {
 
                 <ModalContainer />
                 <CandidateAuthModal />
+                </RequireSiteSession>
 
               </AppointmentProvider>
             </WouterRouter>

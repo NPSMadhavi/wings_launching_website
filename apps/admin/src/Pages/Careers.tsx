@@ -43,7 +43,7 @@ export default function Careers() {
   const whyWorkCardsRaw = t("careers.whyWork.cards", { returnObjects: true });
   const whyWorkCards = Array.isArray(whyWorkCardsRaw) ? whyWorkCardsRaw : [];
 
-  const { data: jobs, isLoading: jobsLoading } = useQuery<JobPosting[]>({
+  const { data: jobs, isLoading: jobsLoading, isError: jobsError, refetch: retryJobs } = useQuery<JobPosting[]>({
     queryKey: [`/api/jobs?active=true&lang=${encodeURIComponent(lang)}`],
   });
 
@@ -270,7 +270,12 @@ export default function Careers() {
             </div>
 
             {/* Loading */}
-            {jobsLoading ? (
+            {jobsError ? (
+              <div role="alert" className="text-center py-16 text-[#0D4A7A]">
+                <p>Unable to load career opportunities. Please check your connection and try again.</p>
+                <button className="mt-4 underline" onClick={() => retryJobs()}>Retry</button>
+              </div>
+            ) : jobsLoading ? (
               <div className="space-y-6">
                 {[1, 2, 3].map((i) => (
                   <div

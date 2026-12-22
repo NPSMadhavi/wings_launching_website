@@ -6,6 +6,10 @@ Website content, uploaded images/documents, health checks, appointment and volun
 
 Candidate registration now requires the primary administrator. Anonymous self-registration is disabled. Guest website requests and external health monitors must authenticate; the local development startup waits for the TCP port instead of an unauthenticated health response.
 
+The website redirects guests to `/auth` before mounting content pages. Sign in with a Website account or Staff account to return to the originally requested page. Existing website fetch calls attach the appropriate account's bearer token only to the configured API origin. Failed content requests show a retry message instead of pretending there are no jobs.
+
+`GET /api/auth/session` verifies the bearer token and establishes a Secure (in production), HttpOnly, SameSite=Lax cookie for native images/documents and EventSource streams. The cookie expires with the existing JWT and is accepted only on read-only upload/stream routes. It cannot authenticate ordinary data APIs or form submissions. `DELETE /api/auth/session` clears it on logout. Both session endpoints require a bearer token.
+
 Admin API access checks the current account and its section permissions on each request. Inactive or deleted accounts are rejected. The primary administrator configured by `ADMIN_EMAIL` has access to all modules. Managing administrator accounts requires this primary administrator. General notification feeds contain information from multiple modules and require full access.
 
 Candidate APIs use a separate signing secret and check that the candidate still exists and is not blocked. Application and booking handlers scope records to the authenticated candidate. Candidate pages require a verified session.

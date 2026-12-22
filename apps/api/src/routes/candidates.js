@@ -133,7 +133,7 @@ router.post("/candidate/login", async (req, res) => {
     const normalizedEmail = String(email).toLowerCase().trim();
 
     const [rows] = await db.execute(
-      `SELECT id, email, password_hash, first_name, last_name, phone, phone_verified
+      `SELECT id, email, password_hash, first_name, last_name, phone, phone_verified, is_blocked
        FROM candidates WHERE email = ? LIMIT 1`,
       [normalizedEmail]
     );

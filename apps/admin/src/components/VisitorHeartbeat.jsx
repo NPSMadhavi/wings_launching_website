@@ -61,7 +61,7 @@ export function VisitorHeartbeat() {
 
   useEffect(() => {
     // Strictly do NOT track Admin Panel visits as public website visitors
-    if (location.startsWith("/admin")) {
+    if (location.startsWith("/admin") || location === "/auth") {
       if (heartbeatTimerRef.current) {
         clearInterval(heartbeatTimerRef.current);
         heartbeatTimerRef.current = null;
@@ -110,19 +110,15 @@ export function VisitorHeartbeat() {
         const url = `${API_ROOT}/api/visitors/leave`;
         const payload = JSON.stringify({ visitorId, timestamp: Date.now() });
 
-        if (navigator.sendBeacon) {
-          const blob = new Blob([payload], { type: "application/json" });
-          navigator.sendBeacon(url, blob);
-        } else {
-          try {
-            fetch(url, {
+        // sendBeacon cannot attach the bearer header required by this API.
+        try {
+            void fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: payload,
               keepalive: true,
-            });
+            }).catch(() => {});
           } catch (_err) {}
-        }
       }
     };
 

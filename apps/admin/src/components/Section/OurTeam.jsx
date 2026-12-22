@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import axios from "axios";
+import { apiUrl } from "@/lib/queryClient";
 
 export function OurTeam() {
     const { t } = useTranslation();
@@ -24,9 +24,9 @@ export function OurTeam() {
 
     const fetchTeam = async () => {
         try {
-            const response = await axios.get("/api/team");
-
-            const payload = response.data;
+            const response = await fetch(apiUrl("/api/team"));
+            if (!response.ok) throw new Error("Unable to load team members");
+            const payload = await response.json();
 
             const members = Array.isArray(payload)
                 ? payload

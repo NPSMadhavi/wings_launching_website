@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { randomBytes } from "node:crypto";
 import { pool } from "../config/db.js";
+import { requestToken } from "./authTransport.js";
 
 const developmentSecret = randomBytes(32).toString("hex");
 const verified = Symbol("verifiedCandidate");
@@ -14,8 +15,7 @@ export function getCandidateJwtSecret() {
 export async function requireCandidate(req, res, next) {
   if (req[verified]) return next();
   res.setHeader("Cache-Control", "no-store");
-  const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1] ||
-    (req.method === "GET" && req.path === "/candidate/notifications/stream" && typeof req.query.token === "string" ? req.query.token : null);
+  const token = requestToken(req, "candidate");
   let decoded;
   try {
     decoded = jwt.verify(token, getCandidateJwtSecret(), { algorithms: ["HS256"] });

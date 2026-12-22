@@ -4,8 +4,23 @@ import bcrypt from "bcryptjs";
 import { pool } from "../config/db.js";
 import { getJwtSecret } from "../middlewares/auth.js";
 import { getAdminEmail, getFrontendUrl } from "../config/microsoftConfig.js";
+import { requireSignedIn } from "../middlewares/apiAccess.js";
+import { requestToken, setAssetSession, clearAssetSession } from "../middlewares/authTransport.js";
 
 const router = Router();
+
+router.get("/auth/session", requireSignedIn, (req, res) => {
+  const kind = req.candidate ? "candidate" : "admin";
+  const token = requestToken(req, kind);
+  const claims = jwt.decode(token);
+  setAssetSession(res, kind, token, claims.exp);
+  res.json({ kind, email: req.candidate?.email || req.admin?.email });
+});
+
+router.delete("/auth/session", requireSignedIn, (req, res) => {
+  clearAssetSession(res, req.candidate ? "candidate" : "admin");
+  res.json({ success: true });
+});
 
 
 /* ─────────────────────────────────────────────────────────────

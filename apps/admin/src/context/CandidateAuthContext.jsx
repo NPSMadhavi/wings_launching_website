@@ -43,6 +43,7 @@ export function CandidateAuthProvider({ children }) {
       signal: controller.signal,
     })
       .then((r) => {
+        if (controller.signal.aborted || localStorage.getItem(TOKEN_KEY) !== stored) return;
         clearTimeout(timeout);
         if (!r.ok) {
           localStorage.removeItem(TOKEN_KEY);
@@ -59,6 +60,7 @@ export function CandidateAuthProvider({ children }) {
       })
       .catch(() => {
         clearTimeout(timeout);
+        if (controller.signal.aborted) return;
         localStorage.removeItem(TOKEN_KEY);
         queryClient.setQueryData(["/api/candidate/me", ""], null);
         setIsLoading(false);
@@ -77,16 +79,32 @@ export function CandidateAuthProvider({ children }) {
     setToken(tok);
     setCandidate(cand);
     queryClient.setQueryData(["/api/candidate/me", tok], cand);
+    window.dispatchEvent(new Event("wings-site-session-changed"));
   }
 
   /* -------------------- Logout -------------------- */
 
   function logout() {
+    const currentToken = localStorage.getItem(TOKEN_KEY);
+    if (currentToken) void fetch(apiUrl("/api/auth/session"), { method: "DELETE", headers: { Authorization: `Bearer ${currentToken}` }, credentials: "include" }).catch(() => {});
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setCandidate(null);
     queryClient.setQueryData(["/api/candidate/me", ""], null);
+    queryClient.removeQueries({ predicate: (query) => /candidate|applications|profile|website-session/.test(String(query.queryKey[0])) });
+    window.dispatchEvent(new Event("wings-site-session-changed"));
   }
+
+  useEffect(() => {
+    const expired = () => {
+      setToken(null);
+      setCandidate(null);
+      setIsLoading(false);
+      queryClient.removeQueries({ predicate: (query) => /candidate|applications|profile|website-session/.test(String(query.queryKey[0])) });
+    };
+    window.addEventListener("wings-candidate-session-expired", expired);
+    return () => window.removeEventListener("wings-candidate-session-expired", expired);
+  }, []);
 
   /* -------------------- Modal -------------------- */
 
