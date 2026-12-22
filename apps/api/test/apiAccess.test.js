@@ -9,6 +9,12 @@ import { getCandidateJwtSecret } from "../src/middlewares/candidateAuth.js";
 import { apiAccess } from "../src/middlewares/apiAccess.js";
 import authRouter from "../src/routes/auth.js";
 
+const publicReadPaths = new Set([
+  "/team", "/team/group-photo", "/articles", "/articles/by-slug/1", "/events", "/events/stream",
+  "/jobs", "/jobs/1", "/jobs/by-job-id/1", "/categories", "/partners", "/testimonials", "/social-media",
+  "/counselling-types", "/counselling-types/sub/1", "/visitors/public-total",
+]);
+
 test("API-wide access policy", async (t) => {
   const saved = { ...process.env };
   const query = pool.query;
@@ -35,7 +41,7 @@ test("API-wide access policy", async (t) => {
     method, headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   try {
-    await t.test("all declared non-login endpoints reject anonymous requests", async () => {
+    await t.test("all declared private endpoints reject anonymous requests", async () => {
       const dir = new URL("../src/routes/", import.meta.url);
       let count = 0;
       for (const file of fs.readdirSync(dir)) {
@@ -44,6 +50,9 @@ test("API-wide access policy", async (t) => {
           if (match[1] === "post" && ["/admin/login", "/candidate/login"].includes(match[2])) continue;
           const prefix = { "appointment.js": "/appointments", "volunteers.js": "/volunteers", "counsellingTypes.js": "/counselling-types" }[file] || "";
           const path = (prefix + match[2]).replace(/:[^/]+/g, "1");
+          const relativePath = path.replace(/\/$/, "");
+          if (match[1] === "get" && publicReadPaths.has(relativePath)) continue;
+          if (match[1] === "post" && /^\/visitors\/(join|leave|heartbeat)$/.test(relativePath)) continue;
           assert.equal((await request(path, match[1].toUpperCase())).status, 401, `${file}: ${match[1]} ${path}`);
           count++;
         }
@@ -71,19 +80,27 @@ test("API-wide access policy", async (t) => {
       sections = ["team"];
       assert.equal((await request("/admin/future-feature", "GET", admin)).status, 403);
     });
-    await t.test("content, forms, health checks and uploads also reject anonymous requests", async () => {
-      for (const path of ["/health", "/team", "/articles", "/events", "/jobs", "/categories", "/partners", "/testimonials", "/social-media", "/counselling-types", "/uploads/photo.jpg", "/uploads/documents/article.pdf"]) {
+    await t.test("website content is available to guests while forms and health stay protected", async () => {
+      for (const path of ["/team", "/articles", "/events", "/jobs", "/categories", "/partners", "/testimonials", "/social-media", "/counselling-types", "/uploads/photo.jpg", "/uploads/documents/article.pdf"]) {
         const response = await request(path);
-        assert.equal(response.status, 401, path);
-        assert.deepEqual(await response.json(), { error: "Unauthorised" });
+        assert.equal(response.status, 200, path);
         assert.equal((await request(path, "GET", candidate)).status, 200, path);
       }
-      for (const path of ["/appointments", "/volunteers", "/event-subscribe", "/notify/subscribe", "/visitors/join"]) {
+      for (const path of ["/appointments", "/volunteers", "/event-subscribe", "/notify/subscribe"]) {
         assert.equal((await request(path, "POST")).status, 401, path);
         assert.equal((await request(path, "POST", candidate)).status, 200, path);
       }
     });
-    await t.test("only credential login permits anonymous access", async () => {
+    await t.test("guest access is limited to website reads and visitor heartbeats", async () => {
+      assert.equal((await request("/team", "HEAD")).status, 200);
+      assert.equal((await request("/team", "POST")).status, 401);
+      assert.equal((await request("/health")).status, 401);
+      assert.equal((await request("/uploads/resume-private.pdf")).status, 401);
+      for (const path of ["/visitors/join", "/visitors/leave", "/visitors/heartbeat"]) {
+        assert.equal((await request(path, "POST")).status, 200);
+      }
+    });
+    await t.test("credential login works and registration remains protected", async () => {
       for (const path of ["/admin/login", "/candidate/login"]) {
         // This test app mounts the real admin login and a candidate-route stub.
         assert.equal((await request(path, "POST")).status, path === "/admin/login" ? 400 : 200);
@@ -91,7 +108,7 @@ test("API-wide access policy", async (t) => {
       }
       assert.equal((await request("/candidate/register", "POST")).status, 401);
       assert.equal((await request("/candidate/register", "POST", candidate)).status, 401);
-      assert.equal((await request("/team", "GET", "invalid")).status, 401);
+      assert.equal((await request("/appointments", "GET", "invalid")).status, 401);
     });
     await t.test("verified media cookies support native images without opening data APIs", async () => {
       const session = await request("/auth/session", "GET", candidate);
@@ -100,18 +117,20 @@ test("API-wide access policy", async (t) => {
       assert.match(setCookie, /HttpOnly/i);
       assert.match(setCookie, /SameSite=Lax/i);
       const cookie = setCookie.split(";")[0];
-      const media = await fetch(`${origin}/uploads/photo.jpg`, { headers: { Cookie: cookie } });
+      ownsResume = true;
+      const media = await fetch(`${origin}/uploads/resume-9-1700000000-test.pdf`, { headers: { Cookie: cookie } });
       assert.equal(media.status, 200);
-      for (const path of ["/jobs", "/auth/session", "/candidate/me"]) {
+      for (const path of ["/appointments", "/auth/session", "/candidate/me"]) {
         assert.equal((await fetch(origin + path, { headers: { Cookie: cookie } })).status, 401);
       }
-      assert.equal((await fetch(`${origin}/visitors/join`, { method: "POST", headers: { Cookie: cookie } })).status, 401);
+      assert.equal((await fetch(`${origin}/appointments`, { method: "POST", headers: { Cookie: cookie } })).status, 401);
       blocked = true;
-      assert.equal((await fetch(`${origin}/uploads/photo.jpg`, { headers: { Cookie: cookie } })).status, 401);
+      assert.equal((await fetch(`${origin}/uploads/resume-9-1700000000-test.pdf`, { headers: { Cookie: cookie } })).status, 401);
       blocked = false;
       const logout = await request("/auth/session", "DELETE", candidate);
       assert.equal(logout.status, 200);
       assert.match(logout.headers.get("set-cookie"), /Expires=Thu, 01 Jan 1970/i);
+      ownsResume = false;
     });
     await t.test("candidate routes require a live, unblocked candidate account", async () => {
       for (const path of ["/candidate/me", "/profile", "/candidate/applications", "/candidate/interview-availability", "/applications/check/1"]) {

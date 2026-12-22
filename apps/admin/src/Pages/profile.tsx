@@ -14,6 +14,7 @@ import { Footer } from "@/components/Layout/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
+import { useCandidateAuth } from "@/context/CandidateAuthContext";
 import type { CandidateApplication } from "@/lib/careers-types";
 import SEO from "@/components/SEO";
 
@@ -21,6 +22,7 @@ export default function Profile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user, isLoading, isAuthenticated } = useAuth();
+  const { openAuthModal } = useCandidateAuth();
   const [otp, setOtp] = useState("");
 
   useEffect(() => {
@@ -87,11 +89,9 @@ export default function Profile() {
               <p className="text-gray-600 font-['DM_Sans'] mb-8">
                 Please sign in to view your candidate profile and job applications.
               </p>
-              <a href="/auth">
-                <Button className="bg-[#1B4585] hover:bg-[#16386b] text-white rounded-full font-bold px-8 py-3 w-full">
+                <Button onClick={() => openAuthModal("/profile")} className="bg-[#1B4585] hover:bg-[#16386b] text-white rounded-full font-bold px-8 py-3 w-full">
                   Go to Sign In
                 </Button>
-              </a>
             </motion.div>
           </div>
         </section>

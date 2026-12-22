@@ -24,6 +24,13 @@ export default function Login() {
       const res = await api.login(email.trim(), p);
       login(res.token, res.user);
 
+      const returnTo = sessionStorage.getItem("returnTo");
+      if (returnTo?.startsWith("/") && !returnTo.startsWith("//") && returnTo !== "/auth" && !returnTo.startsWith("/admin")) {
+        sessionStorage.removeItem("returnTo");
+        navigate(returnTo);
+        return;
+      }
+
       if (res.user && !res.user.isSuperAdmin && Array.isArray(res.user.sections) && !res.user.sections.includes("all")) {
         if (!res.user.sections.includes("dashboard")) {
           const sectionPathMap = {

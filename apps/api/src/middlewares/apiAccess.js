@@ -4,21 +4,22 @@ import { requireAdmin } from "./auth.js";
 import { requireCandidate } from "./candidateAuth.js";
 import { requestToken } from "./authTransport.js";
 
-// Every data endpoint requires authentication, including site content and forms.
-const signedInReads = [
-  /^\/(health|healthz|test)$/,
+// Only website content is public. Personal records and management stay private.
+const publicReads = [
   /^\/(team|team\/group-photo|articles|articles\/by-slug\/[^/]+|events|events\/stream)$/,
   /^\/(jobs|jobs\/by-job-id\/[^/]+|jobs\/[^/]+|categories|partners|testimonials|social-media)$/,
   /^\/counselling-types(?:\/sub\/[^/]+)?$/,
   /^\/visitors\/public-total$/,
+  /^\/uploads\/(?:[^/]+\.(?:png|jpe?g|gif|webp|avif|svg|ico)|documents\/[^/]+)$/,
+];
+const signedInReads = [
+  /^\/(health|healthz|test)$/,
   /^\/notify\/unsubscribe\/[^/]+(?:\/status|\/confirm)?$/,
   /^\/auth\/(logout|microsoft|microsoft\/status|microsoft\/callback)$/,
-  /^\/uploads\/(?:[^/]+\.(?:png|jpe?g|gif|webp|avif|svg|ico)|documents\/[^/]+)$/,
 ];
 const signedInPosts = [
   /^\/(appointments|volunteers|event-subscribe|notify\/subscribe)$/,
   /^\/notify\/unsubscribe\/[^/]+\/confirm$/,
-  /^\/visitors\/(join|leave|heartbeat)$/,
 ];
 
 export function adminSectionsForPath(path) {
@@ -64,6 +65,8 @@ export function apiAccess(req, res, next) {
     if (!read) return requireAdmin(req, res, () => res.sendStatus(405));
     return requirePrivateResume(req, res, next, path);
   }
+  if ((read && publicReads.some((rule) => rule.test(normalized))) ||
+      (req.method === "POST" && /^\/visitors\/(join|leave|heartbeat)$/.test(normalized))) return next();
   if ((read && signedInReads.some((rule) => rule.test(normalized))) ||
       (req.method === "POST" && signedInPosts.some((rule) => rule.test(normalized)))) return requireSignedIn(req, res, next);
   if (/^\/(candidate(?:\/|$)|profile$|applications(?:\/|$))/.test(normalized) ||

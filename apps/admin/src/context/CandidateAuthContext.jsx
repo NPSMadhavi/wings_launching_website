@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { apiUrl, queryClient } from "@/lib/queryClient";
 
 const TOKEN_KEY = "wings_candidate_token";
@@ -108,14 +108,14 @@ export function CandidateAuthProvider({ children }) {
 
   /* -------------------- Modal -------------------- */
 
-  function openAuthModal(returnTo = null) {
+  const openAuthModal = useCallback((returnTo = null) => {
     setAuthModalReturnTo(returnTo);
     setIsAuthModalOpen(true);
-  }
+  }, []);
 
-  function closeAuthModal() {
+  const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
-  }
+  }, []);
 
   return (
     <CandidateAuthContext.Provider

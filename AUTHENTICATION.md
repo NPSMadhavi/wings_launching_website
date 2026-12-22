@@ -1,12 +1,12 @@
 # Authentication and route access
 
-All API entry points apply `apps/api/src/middlewares/apiAccess.js` before routes or uploaded files are served. Every data endpoint requires authentication. Only `POST /api/admin/login` and `POST /api/candidate/login` accept credentials without an existing token.
+All API entry points apply `apps/api/src/middlewares/apiAccess.js` before routes or uploaded files are served. Routes are private by default, with an explicit public allowlist for website content and visitor heartbeats.
 
-Website content, uploaded images/documents, health checks, appointment and volunteer submissions, subscriptions, unsubscribe links, and visitor heartbeats all require a valid bearer token. Unauthenticated requests return HTTP 401 with exactly `{ "error": "Unauthorised" }`. Shared website endpoints accept an active candidate or administrator; private records retain their role and section restrictions.
+Guests can read website content (team, articles, services, events, careers, partners, testimonials, social links, public visitor totals, and site images/article documents). Visitor join/leave/heartbeat requests are also public. CV files remain protected even if their filenames resemble images. Health checks, appointment and volunteer submissions, subscriptions, unsubscribe links, personal records, and management routes still require authentication. Unauthenticated private requests return HTTP 401 with exactly `{ "error": "Unauthorised" }`.
 
-Candidate registration now requires the primary administrator. Anonymous self-registration is disabled. Guest website requests and external health monitors must authenticate; the local development startup waits for the TCP port instead of an unauthenticated health response.
+Candidate registration requires the primary administrator. Anonymous self-registration is disabled. External health monitors must authenticate; the local development startup waits for the TCP port instead of an unauthenticated health response.
 
-The website redirects guests to `/auth` before mounting content pages. Sign in with a Website account or Staff account to return to the originally requested page. Existing website fetch calls attach the appropriate account's bearer token only to the configured API origin. Failed content requests show a retry message instead of pretending there are no jobs.
+Opening `/` displays the landing page without an automatic sign-in modal. Normal website browsing is public. Candidate-only pages and application actions use the existing candidate sign-in modal. Staff use `/admin`. The standalone `/auth` page has been removed; old `/auth` links redirect to `/`. Existing website fetch calls attach the appropriate account's bearer token only to the configured API origin. Failed content requests show a retry message instead of pretending there are no jobs.
 
 `GET /api/auth/session` verifies the bearer token and establishes a Secure (in production), HttpOnly, SameSite=Lax cookie for native images/documents and EventSource streams. The cookie expires with the existing JWT and is accepted only on read-only upload/stream routes. It cannot authenticate ordinary data APIs or form submissions. `DELETE /api/auth/session` clears it on logout. Both session endpoints require a bearer token.
 

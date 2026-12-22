@@ -1,5 +1,5 @@
 import RequireCandidate from "@/components/RequireCandidate";
-import RequireSiteSession from "@/components/RequireSiteSession";
+import SiteSessionSync from "@/components/SiteSessionSync";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -14,7 +14,6 @@ import TeamPage from "@/Pages/TeamPage";
 import Careers from "@/Pages/Careers";
 import JobDetail from "@/Pages/job-detail";
 import Apply from "@/Pages/apply";
-import Auth from "@/Pages/auth";
 import Profile from "@/Pages/profile";
 import AboutUs from "@/Pages/AboutUs";
 import ServicePage from "@/Pages/ServicePage";
@@ -120,7 +119,6 @@ function SharedNavbar() {
 
   const isInterviewBooking = location.startsWith("/candidate/interview-booking/");
   const hidden =
-    location === "/auth" ||
     location.startsWith("/admin") ||
     location.startsWith("/unsubscribe") ||
     ((location === "/candidate" || location.startsWith("/candidate/")) && !isInterviewBooking);
@@ -173,7 +171,7 @@ function Router() {
       <Route path="/careers" component={Careers} />
       <Route path="/careers/:id" component={JobDetail} />
       <Route path="/apply/:id" component={ProtectedApply} />
-      <Route path="/auth" component={Auth} />
+      <Route path="/auth"><Redirect to="/" /></Route>
       <Route path="/profile" component={ProtectedProfile} />
       <Route path="/candidate/interview-booking/:applicationId" component={ProtectedCandidatePortalPage} />
       <Route path="/candidate" component={ProtectedCandidatePortalPage} />
@@ -244,7 +242,7 @@ export default function App() {
           <CandidateAuthProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
               <AppointmentProvider>
-                <RequireSiteSession>
+                <SiteSessionSync />
 
                 <div className="page-wrapper">
                   <ContentProtection />
@@ -258,7 +256,6 @@ export default function App() {
 
                 <ModalContainer />
                 <CandidateAuthModal />
-                </RequireSiteSession>
 
               </AppointmentProvider>
             </WouterRouter>

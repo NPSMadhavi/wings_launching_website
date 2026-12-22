@@ -4,7 +4,7 @@ Extracted from local `apps/api/src/server.js` registrations; live deployment has
 
 182 unique method/path registrations, including static upload patterns.
 
-Base path: `/api`. Send `Authorization: Bearer <token>` except on the two credential-login POST endpoints. Unauthenticated data requests return HTTP 401 with `{"error":"Unauthorised"}`. Insufficient permission returns HTTP 403. Replace colon parameters with actual values. Express implicitly supports HEAD on GET routes; CORS OPTIONS preflight is handled separately.
+Base path: `/api`. Website content reads and visitor heartbeats are public so the landing page loads without sign-in. Private requests require `Authorization: Bearer <token>` and return HTTP 401 with `{"error":"Unauthorised"}` when unauthenticated. Insufficient permission returns HTTP 403. Replace colon parameters with actual values.
 
 ## adminUsers.js
 
@@ -74,8 +74,8 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | POST | `/api/admin/articles` | Administrator + section permission |
 | DELETE | `/api/admin/articles/:id` | Administrator + section permission |
 | PUT | `/api/admin/articles/:id` | Administrator + section permission |
-| GET | `/api/articles` | Authenticated administrator or candidate |
-| GET | `/api/articles/by-slug/:slug` | Authenticated administrator or candidate |
+| GET | `/api/articles` | Public website content; CV files excluded |
+| GET | `/api/articles/by-slug/:slug` | Public website content; CV files excluded |
 
 ## auth.js
 
@@ -116,11 +116,11 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 
 | Method | Endpoint | Authentication |
 |---|---|---|
-| GET | `/api/counselling-types` | Authenticated administrator or candidate |
+| GET | `/api/counselling-types` | Public website content; CV files excluded |
 | DELETE | `/api/counselling-types/:id` | Administrator + section permission |
 | PUT | `/api/counselling-types/:id` | Administrator + section permission |
 | POST | `/api/counselling-types/create` | Administrator + section permission |
-| GET | `/api/counselling-types/sub/:id` | Authenticated administrator or candidate |
+| GET | `/api/counselling-types/sub/:id` | Public website content; CV files excluded |
 
 ## emailRecipients.js
 
@@ -153,8 +153,8 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | POST | `/api/admin/events` | Administrator + section permission |
 | DELETE | `/api/admin/events/:id` | Administrator + section permission |
 | PUT | `/api/admin/events/:id` | Administrator + section permission |
-| GET | `/api/events` | Authenticated administrator or candidate |
-| GET | `/api/events/stream` | Authenticated administrator or candidate |
+| GET | `/api/events` | Public website content; CV files excluded |
+| GET | `/api/events/stream` | Public website content; CV files excluded |
 
 ## eventSubcriber.js
 
@@ -178,12 +178,12 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 
 | Method | Endpoint | Authentication |
 |---|---|---|
-| GET | `/api/jobs` | Authenticated administrator or candidate |
+| GET | `/api/jobs` | Public website content; CV files excluded |
 | POST | `/api/jobs` | Administrator + section permission |
 | DELETE | `/api/jobs/:id` | Administrator + section permission |
-| GET | `/api/jobs/:id` | Authenticated administrator or candidate |
+| GET | `/api/jobs/:id` | Public website content; CV files excluded |
 | PATCH | `/api/jobs/:id` | Administrator + section permission |
-| GET | `/api/jobs/by-job-id/:jobId` | Authenticated administrator or candidate |
+| GET | `/api/jobs/by-job-id/:jobId` | Public website content; CV files excluded |
 
 ## notify.js
 
@@ -206,7 +206,7 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | DELETE | `/api/admin/partners/:id` | Administrator + section permission |
 | GET | `/api/admin/partners/:id` | Administrator + section permission |
 | PUT | `/api/admin/partners/:id` | Administrator + section permission |
-| GET | `/api/partners` | Authenticated administrator or candidate |
+| GET | `/api/partners` | Public website content; CV files excluded |
 
 ## partnerTestimonialLanguageRoutes.js
 
@@ -243,7 +243,7 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | DELETE | `/api/admin/users/:id` | Administrator + section permission |
 | GET | `/api/admin/users/:id` | Administrator + section permission |
 | PATCH | `/api/admin/users/:id/block` | Administrator + section permission |
-| GET | `/api/categories` | Authenticated administrator or candidate |
+| GET | `/api/categories` | Public website content; CV files excluded |
 | POST | `/api/categories` | Administrator + section permission |
 | DELETE | `/api/categories/:id` | Administrator + section permission |
 | PATCH | `/api/categories/:id` | Administrator + section permission |
@@ -258,14 +258,14 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | POST | `/api/admin/social-media` | Administrator + section permission |
 | DELETE | `/api/admin/social-media/:id` | Administrator + section permission |
 | PUT | `/api/admin/social-media/:id` | Administrator + section permission |
-| GET | `/api/social-media` | Authenticated administrator or candidate |
+| GET | `/api/social-media` | Public website content; CV files excluded |
 
 ## static files
 
 | Method | Endpoint | Authentication |
 |---|---|---|
-| GET | `/api/uploads/:filename` | Authenticated administrator or candidate |
-| GET | `/api/uploads/documents/:filename` | Authenticated administrator or candidate |
+| GET | `/api/uploads/:filename` | Public website content; CV files excluded |
+| GET | `/api/uploads/documents/:filename` | Public website content; CV files excluded |
 
 ## team.js
 
@@ -277,8 +277,8 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | PUT | `/api/admin/team/:id` | Administrator + section permission |
 | DELETE | `/api/admin/team/group-photo` | Administrator + section permission |
 | PUT | `/api/admin/team/group-photo` | Administrator + section permission |
-| GET | `/api/team` | Authenticated administrator or candidate |
-| GET | `/api/team/group-photo` | Authenticated administrator or candidate |
+| GET | `/api/team` | Public website content; CV files excluded |
+| GET | `/api/team/group-photo` | Public website content; CV files excluded |
 
 ## testimonials.js
 
@@ -289,7 +289,7 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 | DELETE | `/api/admin/testimonials/:id` | Administrator + section permission |
 | GET | `/api/admin/testimonials/:id` | Administrator + section permission |
 | PUT | `/api/admin/testimonials/:id` | Administrator + section permission |
-| GET | `/api/testimonials` | Authenticated administrator or candidate |
+| GET | `/api/testimonials` | Public website content; CV files excluded |
 
 ## upload.js
 
@@ -301,11 +301,11 @@ Base path: `/api`. Send `Authorization: Bearer <token>` except on the two creden
 
 | Method | Endpoint | Authentication |
 |---|---|---|
-| POST | `/api/visitors/heartbeat` | Authenticated administrator or candidate |
-| POST | `/api/visitors/join` | Authenticated administrator or candidate |
-| POST | `/api/visitors/leave` | Authenticated administrator or candidate |
+| POST | `/api/visitors/heartbeat` | Public visitor heartbeat |
+| POST | `/api/visitors/join` | Public visitor heartbeat |
+| POST | `/api/visitors/leave` | Public visitor heartbeat |
 | GET | `/api/visitors/live-count` | Administrator + section permission |
-| GET | `/api/visitors/public-total` | Authenticated administrator or candidate |
+| GET | `/api/visitors/public-total` | Public website content; CV files excluded |
 | GET | `/api/visitors/stats` | Administrator + section permission |
 
 ## volunteers.js

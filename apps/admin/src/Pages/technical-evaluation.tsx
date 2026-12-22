@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useCandidateAuth } from "@/context/CandidateAuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -163,6 +164,7 @@ export default function TechnicalEvaluation() {
   const appId = parseInt((params.candidateId ?? "0").split("-")[0], 10);
   const [, navigate] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { openAuthModal } = useCandidateAuth();
   const { toast } = useToast();
 
   const [view, setView] = useState<View>("loading");
@@ -208,7 +210,7 @@ export default function TechnicalEvaluation() {
       const res = await fetch(`/api/mcq/session/${appId}`, { credentials: "include" });
       if (res.status === 401) {
         sessionStorage.setItem("returnTo", `/technical-evaluation/${params.jobId}/${params.candidateId}`);
-        navigate("/auth");
+        openAuthModal(`/technical-evaluation/${params.jobId}/${params.candidateId}`);
         return;
       }
       if (res.status === 403) { setView("error"); return; }
@@ -248,7 +250,7 @@ export default function TechnicalEvaluation() {
     } catch {
       setView("error");
     }
-  }, [appId, navigate, params.jobId, params.candidateId]);
+  }, [appId, openAuthModal, params.jobId, params.candidateId]);
 
   const handleOpenReview = async () => {
     setLoadingReview(true);
@@ -279,7 +281,7 @@ export default function TechnicalEvaluation() {
     if (authLoading) return;
     if (!isAuthenticated) {
       sessionStorage.setItem("returnTo", `/technical-evaluation/${params.jobId}/${params.candidateId}`);
-      navigate("/auth");
+      openAuthModal(`/technical-evaluation/${params.jobId}/${params.candidateId}`);
       return;
     }
     if (isMobile()) { setView("mobile"); return; }

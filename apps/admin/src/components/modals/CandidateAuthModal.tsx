@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Loader2, Eye, EyeOff, ChevronRight, X } from "lucide-react";
 
@@ -15,8 +15,6 @@ export function CandidateAuthModal() {
   const queryClient = useQueryClient();
   const { login, isAuthModalOpen, closeAuthModal, authModalReturnTo } = useCandidateAuth();
 
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
 
   const [regFirstName, setRegFirstName] = useState("");
   const [regLastName, setRegLastName] = useState("");
@@ -99,25 +97,15 @@ export function CandidateAuthModal() {
   const ErrorMsg = ({ msg }: { msg: string }) => msg ? <p className="text-red-500 text-[12px] mt-1">{msg}</p> : null;
 
   const loginMut = useMutation({
-    mutationFn: () => candidateLogin(loginEmail, loginPassword),
-   onSuccess: () => {
-  toast({ title: t("candidateAuth.toast.accountCreatedSignIn.title") });
-
-  // Clear create account form
-  setCreateData({
-    firstName: "",
-    lastName: "",
-    email: "",
-    mobile: "",
-    password: "",
-    confirmPassword: "",
-  });
-
-  setAgreeTerms(false);
-
-  // Switch to Sign In tab
-  setActiveTab("signin");
-},
+    mutationFn: (credentials: { email: string; password: string }) => candidateLogin(credentials.email, credentials.password),
+    onSuccess: (data) => {
+      login(data.token, data.candidate);
+      queryClient.invalidateQueries({ queryKey: ["/api/candidate/me"] });
+      closeAuthModal();
+      const target = authModalReturnTo;
+      sessionStorage.removeItem("returnTo");
+      if (target?.startsWith("/") && !target.startsWith("//") && target !== "/auth") navigate(target);
+    },
     onError: (e: Error) => toast({ title: t("candidateAuth.toast.loginFailed.title"), description: e.message, variant: "destructive" }),
   });
 
@@ -233,9 +221,7 @@ export function CandidateAuthModal() {
   const handleSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateSignIn()) {
-      setLoginEmail(signInData.email);
-      setLoginPassword(signInData.password);
-      loginMut.mutate();
+      loginMut.mutate({ email: signInData.email.trim(), password: signInData.password });
     }
   };
 
@@ -255,7 +241,7 @@ export function CandidateAuthModal() {
   if (!isAuthModalOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100050] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm font-['DM_Sans']">
+    <div role="dialog" aria-modal="true" aria-label={t("candidateAuth.common.title")} className="fixed inset-0 z-[100050] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm font-['DM_Sans']">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -305,11 +291,13 @@ export function CandidateAuthModal() {
             <form onSubmit={handleSignInSubmit} className="space-y-6">
               {/* Email */}
               <div>
-                <label className="block text-[#333333] text-[14px] sm:text-[16px] md:text-[17px] font-medium mb-2">
+                <label htmlFor="candidate-login-email" className="block text-[#333333] text-[14px] sm:text-[16px] md:text-[17px] font-medium mb-2">
                   {t("candidateAuth.signin.fields.email")}
                 </label>
                <input
   type="email"
+  id="candidate-login-email"
+  autoComplete="username"
   name="email"
   value={signInData.email}
   onChange={handleSignInChange}
@@ -321,12 +309,14 @@ export function CandidateAuthModal() {
 
               {/* Password */}
               <div>
-                <label className="block text-[#333333] text-[14px] sm:text-[16px] md:text-[17px] font-medium mb-2">
+                <label htmlFor="candidate-login-password" className="block text-[#333333] text-[14px] sm:text-[16px] md:text-[17px] font-medium mb-2">
                   {t("candidateAuth.signin.fields.password")}
                 </label>
                 <div className="relative mb-8 md:mb-[50px]">
                   <input
                     type={showPassword ? "text" : "password"}
+                    id="candidate-login-password"
+                    autoComplete="current-password"
                     name="password"
                     value={signInData.password}
                     onChange={handleSignInChange}
@@ -365,6 +355,7 @@ export function CandidateAuthModal() {
               </button>
 
               {/* Forgot Password */}
+              <div className="text-center"><Link href="/admin" onClick={closeAuthModal} className="text-[#0D4A7A] underline">Staff sign in</Link></div>
               <div className="text-center pt-2">
                 <button
                   type="button"
